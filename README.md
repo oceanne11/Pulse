@@ -1,4 +1,4 @@
-# VidForge — Online Video Editor
+# PULSE — Online Video Editor
 **Stack:** HTML + Tailwind CSS + Vanilla JS + PHP + FFmpeg
 
 ---
