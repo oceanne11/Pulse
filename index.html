@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VidForge — Online Video Editor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="bg-gray-950 text-gray-100 h-screen flex flex-col overflow-hidden">
+
+  <!-- TOP NAVBAR -->
+  <header class="flex items-center justify-between px-5 py-3 border-b border-gray-800 bg-gray-900 shrink-0">
+    <div class="flex items-center gap-3">
+      <span class="logo-text text-lg font-bold tracking-tight">VidForge</span>
+      <span class="text-gray-600 text-xs font-mono" id="projectName">untitled-project</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="saveProject()" class="btn-ghost text-xs px-3 py-1.5">Save</button>
+      <button onclick="showExportModal()" class="btn-primary text-xs px-4 py-1.5 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Export
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN EDITOR LAYOUT -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- LEFT PANEL: Tools -->
+    <aside class="w-14 bg-gray-900 border-r border-gray-800 flex flex-col items-center py-3 gap-1 shrink-0">
+      <button onclick="setTool('upload')" class="tool-btn active" title="Upload" id="tool-upload">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+      </button>
+      <button onclick="setTool('trim')" class="tool-btn" title="Trim" id="tool-trim">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/></svg>
+      </button>
+      <button onclick="setTool('text')" class="tool-btn" title="Text Overlay" id="tool-text">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"/></svg>
+      </button>
+      <button onclick="setTool('audio')" class="tool-btn" title="Audio" id="tool-audio">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M12 6v12m0 0a9.97 9.97 0 01-7.071-2.929M12 18a9.97 9.97 0 007.071-2.929M9 9l3-3 3 3"/></svg>
+      </button>
+      <button onclick="setTool('filters')" class="tool-btn" title="Filters" id="tool-filters">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+      </button>
+    </aside>
+
+    <!-- CENTER: Preview + Panel -->
+    <div class="flex flex-col flex-1 overflow-hidden">
+
+      <!-- PREVIEW AREA -->
+      <div class="flex flex-1 overflow-hidden">
+
+        <!-- Video Preview -->
+        <div class="flex-1 flex flex-col items-center justify-center bg-gray-950 p-6 relative">
+          <div class="preview-container relative bg-black rounded-lg overflow-hidden shadow-2xl" style="aspect-ratio:16/9; max-height: 60vh; width: 100%; max-width: 900px;">
+            <video id="previewPlayer" class="w-full h-full object-contain" preload="metadata"></video>
+            <div id="noVideoMsg" class="absolute inset-0 flex flex-col items-center justify-center text-gray-600">
+              <svg class="w-16 h-16 mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <p class="text-sm font-mono">Upload a video to get started</p>
+            </div>
+            <!-- Text overlay canvas -->
+            <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="flex items-center gap-4 mt-4">
+            <button onclick="skipTime(-5)" class="ctrl-btn" title="Back 5s">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button onclick="togglePlay()" id="playBtn" class="ctrl-btn-primary">
+              <svg class="w-5 h-5" id="playIcon" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button onclick="skipTime(5)" class="ctrl-btn" title="Forward 5s">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18 18h-2V6h2zm-3.5-6L6 6v12z"/></svg>
+            </button>
+            <div class="flex items-center gap-2 text-xs font-mono text-gray-400">
+              <span id="currentTime">0:00</span>
+              <span>/</span>
+              <span id="totalTime">0:00</span>
+            </div>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" oninput="setVolume(this.value)" class="w-20 accent-orange-500" title="Volume"/>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDE PANEL -->
+        <div class="w-72 bg-gray-900 border-l border-gray-800 overflow-y-auto shrink-0">
+
+          <!-- Upload Panel -->
+          <div id="panel-upload" class="panel p-4">
+            <h3 class="panel-title">Upload Video</h3>
+            <label class="upload-zone flex flex-col items-center justify-center gap-3 cursor-pointer" id="uploadZone">
+              <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+              <div class="text-center">
+                <p class="text-sm font-medium text-gray-300">Drop video here</p>
+                <p class="text-xs text-gray-500 mt-1">MP4, MOV, AVI, MKV</p>
+              </div>
+              <span class="btn-primary text-xs px-3 py-1.5">Browse Files</span>
+              <input type="file" id="videoFileInput" accept="video/*" class="hidden" onchange="handleFileSelect(this)"/>
+            </label>
+            <div id="uploadProgress" class="hidden mt-4">
+              <div class="flex justify-between text-xs text-gray-400 mb-1">
+                <span id="uploadFileName">file.mp4</span>
+                <span id="uploadPercent">0%</span>
+              </div>
+              <div class="w-full bg-gray-800 rounded-full h-1.5">
+                <div id="uploadBar" class="bg-orange-500 h-1.5 rounded-full transition-all" style="width:0%"></div>
+              </div>
+            </div>
+            <!-- Uploaded clips list -->
+            <div id="clipsList" class="mt-4 space-y-2"></div>
+          </div>
+
+          <!-- Trim Panel -->
+          <div id="panel-trim" class="panel p-4 hidden">
+            <h3 class="panel-title">Trim Clip</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="field-label">Start Time (seconds)</label>
+                <input type="number" id="trimStart" min="0" step="0.1" value="0" class="field-input" placeholder="0.0"/>
+              </div>
+              <div>
+                <label class="field-label">End Time (seconds)</label>
+                <input type="number" id="trimEnd" min="0" step="0.1" value="0" class="field-input" placeholder="0.0"/>
+              </div>
+              <div class="trim-range-wrap">
+                <label class="field-label">Visual Range</label>
+                <div class="relative h-8 bg-gray-800 rounded mt-1" id="trimBar">
+                  <div id="trimSelection" class="absolute top-0 bottom-0 bg-orange-500 opacity-40 rounded"></div>
+                  <div id="trimHandleLeft" class="trim-handle left-0" onmousedown="startTrimDrag('left', event)"></div>
+                  <div id="trimHandleRight" class="trim-handle right-0" onmousedown="startTrimDrag('right', event)"></div>
+                </div>
+              </div>
+              <button onclick="applyTrim()" class="btn-primary w-full text-sm py-2">Apply Trim</button>
+            </div>
+          </div>
+
+          <!-- Text Overlay Panel -->
+          <div id="panel-text" class="panel p-4 hidden">
+            <h3 class="panel-title">Text Overlay</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="field-label">Text Content</label>
+                <textarea id="overlayText" rows="2" class="field-input resize-none" placeholder="Enter text..."></textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="field-label">Font Size</label>
+                  <input type="number" id="overlayFontSize" value="32" min="10" max="120" class="field-input"/>
+                </div>
+                <div>
+                  <label class="field-label">Color</label>
+                  <input type="color" id="overlayColor" value="#ffffff" class="w-full h-9 rounded bg-gray-800 border border-gray-700 cursor-pointer"/>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Position</label>
+                <select id="overlayPosition" class="field-input">
+                  <option value="center">Center</option>
+                  <option value="top">Top</option>
+                  <option value="bottom">Bottom</option>
+                  <option value="top-left">Top Left</option>
+                  <option value="top-right">Top Right</option>
+                  <option value="bottom-left">Bottom Left</option>
+                  <option value="bottom-right">Bottom Right</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="field-label">Start (s)</label>
+                  <input type="number" id="overlayStartTime" value="0" min="0" step="0.1" class="field-input"/>
+                </div>
+                <div>
+                  <label class="field-label">End (s)</label>
+                  <input type="number" id="overlayEndTime" value="5" min="0" step="0.1" class="field-input"/>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Background</label>
+                <select id="overlayBg" class="field-input">
+                  <option value="none">None</option>
+                  <option value="black">Black box</option>
+                  <option value="blur">Blur</option>
+                </select>
+              </div>
+              <button onclick="addTextOverlay()" class="btn-primary w-full text-sm py-2">Add Overlay</button>
+              <div id="overlayList" class="space-y-2 mt-2"></div>
+            </div>
+          </div>
+
+          <!-- Audio Panel -->
+          <div id="panel-audio" class="panel p-4 hidden">
+            <h3 class="panel-title">Audio Control</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="field-label">Master Volume</label>
+                <input type="range" id="masterVolume" min="0" max="2" step="0.01" value="1" oninput="updateMasterVolume(this.value)" class="w-full accent-orange-500"/>
+                <div class="flex justify-between text-xs text-gray-500 mt-1"><span>0%</span><span id="masterVolLabel">100%</span><span>200%</span></div>
+              </div>
+              <div class="flex items-center justify-between py-2 border-t border-gray-800">
+                <span class="text-sm">Mute Audio</span>
+                <button onclick="toggleMute()" id="muteBtn" class="toggle-btn">
+                  <span class="toggle-knob"></span>
+                </button>
+              </div>
+              <div>
+                <label class="field-label">Fade In (seconds)</label>
+                <input type="number" id="fadeIn" value="0" min="0" step="0.5" class="field-input"/>
+              </div>
+              <div>
+                <label class="field-label">Fade Out (seconds)</label>
+                <input type="number" id="fadeOut" value="0" min="0" step="0.5" class="field-input"/>
+              </div>
+              <button onclick="applyAudioSettings()" class="btn-primary w-full text-sm py-2">Apply Audio</button>
+            </div>
+          </div>
+
+          <!-- Filters Panel -->
+          <div id="panel-filters" class="panel p-4 hidden">
+            <h3 class="panel-title">Filters & Effects</h3>
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="selectFilter('none')" class="filter-btn active" data-filter="none">Original</button>
+                <button onclick="selectFilter('grayscale')" class="filter-btn" data-filter="grayscale">Grayscale</button>
+                <button onclick="selectFilter('sepia')" class="filter-btn" data-filter="sepia">Sepia</button>
+                <button onclick="selectFilter('vignette')" class="filter-btn" data-filter="vignette">Vignette</button>
+                <button onclick="selectFilter('sharpen')" class="filter-btn" data-filter="sharpen">Sharpen</button>
+                <button onclick="selectFilter('blur')" class="filter-btn" data-filter="blur">Blur</button>
+                <button onclick="selectFilter('vintage')" class="filter-btn" data-filter="vintage">Vintage</button>
+                <button onclick="selectFilter('cool')" class="filter-btn" data-filter="cool">Cool Tone</button>
+              </div>
+              <div class="border-t border-gray-800 pt-3 space-y-3">
+                <div>
+                  <label class="field-label">Brightness</label>
+                  <input type="range" id="brightness" min="0" max="2" step="0.01" value="1" oninput="applyLiveFilter()" class="w-full accent-orange-500"/>
+                </div>
+                <div>
+                  <label class="field-label">Contrast</label>
+                  <input type="range" id="contrast" min="0" max="2" step="0.01" value="1" oninput="applyLiveFilter()" class="w-full accent-orange-500"/>
+                </div>
+                <div>
+                  <label class="field-label">Saturation</label>
+                  <input type="range" id="saturation" min="0" max="3" step="0.01" value="1" oninput="applyLiveFilter()" class="w-full accent-orange-500"/>
+                </div>
+                <div>
+                  <label class="field-label">Hue Rotate (deg)</label>
+                  <input type="range" id="hueRotate" min="0" max="360" step="1" value="0" oninput="applyLiveFilter()" class="w-full accent-orange-500"/>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="timeline-area border-t border-gray-800 bg-gray-900 shrink-0" style="height:130px;">
+        <div class="flex items-center px-4 py-1.5 border-b border-gray-800 gap-3">
+          <span class="text-xs text-gray-500 font-mono">TIMELINE</span>
+          <div class="flex gap-1 ml-auto">
+            <button onclick="zoomTimeline(-1)" class="text-gray-500 hover:text-gray-300 text-xs px-2">−</button>
+            <button onclick="zoomTimeline(1)" class="text-gray-500 hover:text-gray-300 text-xs px-2">+</button>
+          </div>
+        </div>
+        <div class="flex overflow-x-auto h-full pb-1">
+          <!-- Track Labels -->
+          <div class="w-20 shrink-0 flex flex-col text-xs text-gray-500 font-mono pt-1 border-r border-gray-800">
+            <div class="px-2 py-2 border-b border-gray-800 h-10 flex items-center">Video</div>
+            <div class="px-2 py-2 h-10 flex items-center">Audio</div>
+          </div>
+          <!-- Track Content -->
+          <div class="flex-1 relative overflow-x-auto" id="timelineScroll">
+            <!-- Timecode ruler -->
+            <div id="timecodeRuler" class="h-4 flex items-end text-gray-600 text-xs font-mono relative border-b border-gray-800 select-none"></div>
+            <!-- Video Track -->
+            <div id="videoTrack" class="h-10 relative flex items-center px-1 border-b border-gray-800 cursor-pointer" onclick="seekFromTimeline(event)"></div>
+            <!-- Audio Track -->
+            <div id="audioTrack" class="h-10 relative flex items-center px-1"></div>
+            <!-- Playhead -->
+            <div id="playhead" class="absolute top-0 bottom-0 w-px bg-orange-500 z-10 pointer-events-none" style="left:0px;">
+              <div class="w-2.5 h-2.5 bg-orange-500 rounded-full -translate-x-1/2 -translate-y-px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div id="exportModal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-6 w-96 shadow-2xl">
+      <h2 class="text-lg font-semibold mb-4">Export Video</h2>
+      <div class="space-y-3">
+        <div>
+          <label class="field-label">Format</label>
+          <select id="exportFormat" class="field-input">
+            <option value="mp4">MP4 (H.264)</option>
+            <option value="webm">WebM (VP9)</option>
+            <option value="mov">MOV</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Resolution</label>
+          <select id="exportRes" class="field-input">
+            <option value="1920x1080">1080p (1920×1080)</option>
+            <option value="1280x720">720p (1280×720)</option>
+            <option value="854x480">480p (854×480)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Quality (CRF)</label>
+          <input type="range" id="exportQuality" min="18" max="35" value="23" class="w-full accent-orange-500"/>
+          <div class="flex justify-between text-xs text-gray-500 mt-1"><span>Best</span><span>Smallest</span></div>
+        </div>
+        <div id="exportProgressWrap" class="hidden">
+          <div class="w-full bg-gray-800 rounded-full h-1.5 mt-2">
+            <div id="exportBar" class="bg-orange-500 h-1.5 rounded-full transition-all" style="width:0%"></div>
+          </div>
+          <p class="text-xs text-gray-400 mt-1" id="exportStatus">Processing...</p>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-5">
+        <button onclick="hideExportModal()" class="btn-ghost flex-1 text-sm py-2">Cancel</button>
+        <button onclick="startExport()" class="btn-primary flex-1 text-sm py-2" id="exportBtn">Export</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-sm px-4 py-2 rounded-lg shadow-xl border border-gray-700 z-50 font-mono"></div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/player.js"></script>
+  <script src="assets/js/editor.js"></script>
+</body>
+</html>
